@@ -1,0 +1,1 @@
+This folder must exist: without it the game logs an exception at every start.
