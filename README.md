@@ -1,5 +1,7 @@
 # pzdev-bridge
 
+<img src="preview.png" alt="The logo of pzdev-bridge: a file crosses a bridge" width="256">
+
 A Project Zomboid mod (Build 42) that lets [`pz-dev`](https://github.com/swinzy/pzdev-cli) act inside the game: join a server, make a character, run the steps of a test, and report back.
 
 **You don't install it yourself.** `pz-dev` contains it and puts it into the instances that it starts for a test. How to write and run tests is in the README of `pz-dev`.
@@ -26,4 +28,4 @@ tests/run.sh GAME_FOLDER
 ```
 
 ## Licence
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE), except for the logo and the icon: see [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md).

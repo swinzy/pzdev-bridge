@@ -3,3 +3,5 @@ id=pzdev-bridge
 description=Lets pz-dev run tests inside the game. It does nothing unless pz-dev started the game.
 versionMin=42.23.0
 modversion=0.1.0
+poster=poster.png
+icon=icon.png
