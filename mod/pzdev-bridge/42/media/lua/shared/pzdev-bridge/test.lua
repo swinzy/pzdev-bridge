@@ -1,5 +1,8 @@
 -- Test files: loading, checking, and running one step.
-local STEP_ENTRIES = { on = "string", name = "string", timeout = "number", exceptions = "string", run = "function", wait = "function", check = "function" }
+local STEP_ENTRIES = {
+	on = "string", name = "string", timeout = "number", exceptions = "string", action = "string",
+	run = "function", wait = "function", check = "function",
+}
 
 local function sameValue(a, b)
 	if a == b then return true end
@@ -98,7 +101,14 @@ local function checkStep(step, number, clients, names)
 	if step.exceptions and step.exceptions ~= "warn" and step.exceptions ~= "fail" then
 		return where .. ": exceptions has to be warn or fail"
 	end
-	if not (step.run or step.wait or step.check) then return where .. " has none of run, wait and check" end
+	local hasFunction = step.run or step.wait or step.check
+	if step.action then
+		if step.action ~= "start" and step.action ~= "stop" then return where .. ": action has to be start or stop" end
+		if not client then return where .. ": only a client can have an action" end
+		if hasFunction then return where .. ": a step with an action cannot have run, wait or check" end
+	elseif not hasFunction then
+		return where .. " has none of run, wait, check and action"
+	end
 end
 
 local function check(test)
@@ -137,7 +147,9 @@ end
 local function plan(test)
 	local steps = {}
 	for i, step in ipairs(test.steps) do
-		steps[i] = { on = step.on, name = step.name, timeout = step.timeout, exceptions = step.exceptions }
+		steps[i] = {
+			on = step.on, name = step.name, timeout = step.timeout, exceptions = step.exceptions, action = step.action,
+		}
 	end
 	return { clients = test.clients or 1, mods = test.mods or {}, steps = steps }
 end

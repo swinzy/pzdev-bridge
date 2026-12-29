@@ -41,7 +41,7 @@ What a step may return, and what `results` may hold:
 | table with only the keys 1 to n, without gaps | list |
 | table with only string keys; the empty table | object |
 
-So an empty list also becomes `{}`, and an entry that is `nil` is missing from its object. This is also true for `plan`: without mods `mods` is `{}`, and a step without a time-out has no `timeout`, and one without `exceptions` has no `exceptions`.
+So an empty list also becomes `{}`, and an entry that is `nil` is missing from its object. This is also true for `plan`: without mods `mods` is `{}`, and a step without a time-out has no `timeout`, and the same goes for `exceptions` and `action`.
 
 Everything else is an error of the step: NaN and infinity, functions, game objects, tables with mixed or other keys, cycles, and more than 20 levels. Lua has one kind of number, so 3 and 3.0 are the same. A table entry that is `nil` does not exist: `pz-dev` leaves out keys whose value is `null`.
 
@@ -113,7 +113,7 @@ Before running it, the bridge writes its number and kind to `last.txt` and delet
 In any other state the result is `error` with the message `not allowed in STATE`.
 
 - **`join`** ends when the state is `in_game` or `failed`. It connects to `server` from `session.lua`. If its time runs out before `loading`, the state is `failed` too, with the reason `timeout`. An existing character skips `creating`. The bridge never writes the names or passwords of this command anywhere.
-- **`plan`** loads the test file and returns `{ clients, mods, steps = { { on, name, timeout, exceptions } } }`, or an error if the file is not a valid test. See "The test file".
+- **`plan`** loads the test file and returns `{ clients, mods, steps = { { on, name, timeout, exceptions, action } } }`, or an error if the file is not a valid test. See "The test file".
 - **`step`**: `source` is the whole test file, `file` its name for error messages, `step` the step's number from 1, `results` a table from step name to value.
 - **`run`** returns the first value that the Lua text returns.
 - **`screenshot`**: `name` has only `0-9 a-z _ -`. The picture is `<data>/Screenshots/NAME.png`. The game writes it a moment after the result.
@@ -151,9 +151,10 @@ return {
 ```
 - The bridge loads the file again for every step, also on the same instance. So local variables at the top of the file are not kept from step to step; `t.results` is.
 - `t.data` is an empty table for each step. `t.results` has the values of the earlier steps by name, so names must differ.
-- A step has at least one of the three functions, and no entries other than those above and `exceptions`. Entries of the outermost table that the bridge does not know are ignored.
+- A step has either `action` or at least one of the three functions, and no entries other than those above, `exceptions` and `action`. Entries of the outermost table that the bridge does not know are ignored.
 - `on` is `server` or `client1` to `clientN`. Without `clients` there is one, without `mods` there are none.
 - `exceptions` is `"warn"` or `"fail"`, without it `"warn"`. It says what Java exceptions in the log do to a step that passed: only a warning, or the step fails. `pz-dev` decides that, because the bridge does not see them; the bridge only checks the entry and gives it back in `plan`.
+- `action` is `"start"` or `"stop"`, only for a client: `pz-dev` starts the client and lets it join, or ends it in the normal way. The bridge only checks the entry and gives it back in `plan`; the command `step` for such a step is an error. A client whose first step is `action = "start"` is not started with the others. Its Lua state is lost when it stops; `t.results` stays.
 - `run` and `check` are called once, `wait` on every tick until it returns something other than `nil` and `false`. An error in any of them ends the step with `error`, a check that is not met with `failed`.
 - The game loses the message of an error that passes a function written as `{ name = function() end }` or `return function() end`. For `run`, `wait` and `check` the bridge avoids that. In a test's own helper functions, `local function name()` or `["name"] = function()` keep the message. Checks with `t` always keep theirs.
 - `t.equal(actual, expected, text)`, `t.near(actual, expected, distance, text)`, `t.ok(value, text)` and `t.fail(text)`; `text` is optional. `t.equal` also compares the contents of tables.

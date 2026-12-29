@@ -156,6 +156,7 @@ function commands.step(command)
 	if not loaded then return finish("error", nil, problem, trace) end
 	command.definition = loaded.steps[command.step]
 	if not command.definition then return finish("error", nil, "there is no step " .. tostring(command.step)) end
+	if command.definition.action then return finish("error", nil, "pz-dev does this step") end
 	command.context = test.newContext(command.results or {})
 	local ok, value = call("run")
 	if not ok then return end
