@@ -207,16 +207,22 @@ testCase("plan", function()
 		["return { steps = { { on = 'client2', name = 'a', run = function() end } } }"] = "on has to be",
 		["return { steps = { { on = 'server', name = 'a' } } }"] = "none of run",
 		["return { steps = { { on = 'server', name = 'a', exceptions = 'no', run = function() end } } }"] = "exceptions has to be warn or fail",
-		["return { steps = { { on = 'client1', name = 'a', action = 'kill' } } }"] = "action has to be start or stop",
+		["return { steps = { { on = 'client1', name = 'a', action = 'kill' } } }"] = "action has to be start, stop or keys",
 		["return { steps = { { on = 'server', name = 'a', action = 'stop' } } }"] = "only a client can have an action",
-		["return { steps = { { on = 'client1', name = 'a', action = 'stop', wait = function() end } } }"] = "cannot have run, wait or check" }) do
+		["return { steps = { { on = 'client1', name = 'a', action = 'stop', wait = function() end } } }"] = "cannot have run, wait or check",
+		["return { steps = { { on = 'client1', name = 'a', action = 'keys' } } }"] = "keys has to say which keys",
+		["return { steps = { { on = 'client1', name = 'a', action = 'keys', keys = ' ' } } }"] = "keys has to say which keys",
+		["return { steps = { { on = 'client1', name = 'a', action = 'keys', keys = 'key:e', timeout = 5 } } }"] = "cannot have a timeout",
+		["return { steps = { { on = 'client1', name = 'a', action = 'stop', keys = 'key:e' } } }"] = "keys needs action",
+		["return { steps = { { on = 'client1', name = 'a', keys = 'key:e', run = function() end } } }"] = "keys needs action" }) do
 		send('{ kind = "plan", file = "b.lua", source = ' .. quoted(bad) .. " }") fire("OnTickEvenPaused")
 		has(result(), message)
 	end
-	local good = "return { steps = { { on = 'client1', name = 'a', action = 'stop' }, { on = 'client1', name = 'b', action = 'start', timeout = 9 } } }"
+	local good = "return { steps = { { on = 'client1', name = 'a', action = 'stop' }, { on = 'client1', name = 'b', action = 'start', timeout = 9 }, { on = 'client1', name = 'c', action = 'keys', keys = 'down:e wait:0.1 up:e' } } }"
 	send('{ kind = "plan", file = "c.lua", source = ' .. quoted(good) .. " }") fire("OnTickEvenPaused")
 	has(result(), '"action": "stop"')
 	has(result(), '"action": "start"')
+	has(result(), '"keys": "down:e wait:0.1 up:e"')
 	send('{ kind = "step", file = "c.lua", step = 1, timeout = 3, results = {}, source = ' .. quoted(good) .. " }") fire("OnTickEvenPaused")
 	has(result(), "pz-dev does this step")
 end)
