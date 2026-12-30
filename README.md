@@ -29,3 +29,5 @@ tests/run.sh GAME_FOLDER
 
 ## Licence
 MIT, see [LICENSE](LICENSE), except for the logo and the icon: see [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md).
+
+Not affiliated with The Indie Stone, the makers of Project Zomboid.
