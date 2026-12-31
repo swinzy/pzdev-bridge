@@ -1,6 +1,8 @@
 # pzdev-bridge
 
-<img src="logo.png" alt="The logo of pzdev-bridge: a file crosses a bridge" width="256">
+<p align="center">
+  <img src="logo.png" alt="The logo of pzdev-bridge: a file crosses a bridge" width="240">
+</p>
 
 A Project Zomboid mod (Build 42) that lets [`pz-dev`](https://github.com/swinzy/pzdev-cli) act inside the game: join a server, make a character, run the steps of a test, and report back.
 
