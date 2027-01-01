@@ -293,7 +293,14 @@ local function onGameStart()
 	if current then finish("passed") end
 end
 
+-- Windows that open by themselves would cover the game and take clicks. The client saves this in its own options.
+local function hideTutorials()
+	getCore():setOptionShowSurvivalGuide(false)
+	getCore():setShowFirstTimeSearchTutorial(false)
+end
+
 local function registerClient()
+	hideTutorials()
 	Events.OnGameStateEnter.Add(onEnterState)
 	Events.OnRenderTick.Add(onRenderTick)
 	Events.OnFETick.Add(function()

@@ -34,7 +34,13 @@ function getServerOptions() return { getBoolean = function() return game.public 
 function getText(name) return name end
 function forceDisconnect() game.isDisconnected = true end
 function takeScreenshot(name) game.screenshot = name end
-function getCore() return { quitToDesktop = function() game.hasQuit = true end } end
+function getCore()
+	return {
+		quitToDesktop = function() game.hasQuit = true end,
+		setOptionShowSurvivalGuide = function(_, value) game.hasGuide = value end,
+		setShowFirstTimeSearchTutorial = function(_, value) game.hasSearchTutorial = value end,
+	}
+end
 function instanceof(object, name) return object.class == name end
 local realPrint = print
 function print(text) game.log[#game.log + 1] = text end
@@ -299,6 +305,17 @@ local function startJoin()
 	send('{ kind = "join", username = "u", password = "secret", timeout = 60 }')
 	menuTick()
 end
+
+testCase("no tutorials", function()
+	client()
+	same(game.hasGuide, false)
+	same(game.hasSearchTutorial, false)
+	clean()
+	newGame({ isServer = false })
+	loadBridge()
+	same(game.hasGuide, nil)
+	same(game.hasSearchTutorial, nil)
+end)
 
 testCase("terms", function()
 	local terms = { class = "TermsOfServiceState" }
